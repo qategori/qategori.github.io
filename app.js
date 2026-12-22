@@ -114,7 +114,7 @@ PANES.forEach(function(id){
 function parse(){
   var h=(location.hash||'').replace(/^#/,''),qs='',i=h.indexOf('?');if(i>=0){qs=h.slice(i+1);h=h.slice(0,i)}
   var parts=h.split('-'),tab=parts[0],sub=parts.slice(1).join('-');
-  if(tab==='belajar'){var qb=lsGet('qh_bel');tab=BEL.indexOf(qb)>=0?qb:'jlpt';sub=tab==='tg2'?'semua':''}
+  if(tab==='belajar'){var ql=lsGet('qh_last'),qb=lsGet('qh_bel');if(ql&&(URL_OF[ql]||BEL.indexOf(ql)>=0)){var pp=ql.split('-');tab=pp[0];sub=pp.slice(1).join('-')}else{tab=BEL.indexOf(qb)>=0?qb:'jlpt';sub=tab==='tg2'?'semua':''}}
   if(!h)tab='beranda';
   if(!panes[tab]){tab='beranda';sub=''}
   if(tab==='game'&&!GAMES.some(function(g){return g.id===sub})&&!/^drama-ep\d{1,2}$/.test(sub))sub='';
@@ -1378,8 +1378,11 @@ var BER_TITLE={bushu:'Bushu',jlpt:'JLPT',tg2:'TG2',jawa:'Jawa',sunda:'Sunda',bal
 function stageKind(){var h=new Date().getHours();return h>=6&&h<17?'day':h>=17&&h<19?'dusk':'night'}
 var QL={"home": {"order": ["mochi", "ringkasan", "berita"], "off": [], "news": 4}, "traktir": {"url": "https://saweria.co/Bshantoz"}};
 function renderBeranda(){
-  var s=berStats(),d=s.d,pct=Math.min(100,Math.round(100*d.n/(d.goal||10))),bel=lsGet('qh_bel');
-  var cont=bel&&BER_TITLE[bel]?bel:'bushu',sk=stageKind();
+  var s=berStats(),d=s.d,pct=Math.min(100,Math.round(100*d.n/(d.goal||10))),bel=lsGet('qh_bel'),last=lsGet('qh_last');
+  var cont=(last&&(URL_OF[last]||BER_TITLE[last]))?last:(bel&&BER_TITLE[bel]?bel:'jlpt'),sk=stageKind();
+  var SUB_T={semua:'Semua Bidang',kontruksi:'Konstruksi',makanan:'Makanan',manufaktur:'Manufaktur',pertanian:'Pertanian',perhotelan:'Perhotelan',perikanan:'Perikanan',mobil:'Mobil',cleaning:'Cleaning',karir:'Karir',hiragana:'Hiragana',katakana:'Katakana'};
+  var contTab=cont.split('-')[0],contSub=cont.slice(contTab.length+1);
+  var contLbl=BER_TITLE[contTab]+(contSub?' · '+(SUB_T[contSub]||contSub.toUpperCase().replace(/^L(\d)$/,'Level $1')):'');
   var stars='';if(sk==='night'){for(var i=0;i<26;i++)stars+='<i style="left:'+((i*37+11)%100)+'%;top:'+((i*53+7)%52)+'%;animation-delay:'+((i%7)*.4)+'s"></i>'}
   var B={};B.mochi='<section class="qbHero"><div class="qbStage '+sk+'" id="qbStage"><div class="qbSky">'+stars+'<b class="qbSun"></b><s class="qbCloud c1"></s><s class="qbCloud c2"></s></div><div class="qbHill"></div><div class="qbGround"></div>'+
    '<svg class=\"qbTree\" viewBox=\"0 0 60 64\" aria-hidden=\"true\"><path d=\"M29 64C30 50 29 40 26 30L34 30C31 40 32 50 33 64Z\" fill=\"#6b4a2a\"/><g class=\"qbCanopy\"><circle cx=\"16\" cy=\"26\" r=\"12\"/><circle cx=\"31\" cy=\"15\" r=\"15\"/><circle cx=\"46\" cy=\"26\" r=\"12\"/><circle cx=\"24\" cy=\"31\" r=\"11\"/><circle cx=\"39\" cy=\"31\" r=\"11\"/></g><g class=\"qbFruit\"><circle cx=\"24\" cy=\"18\" r=\"2.4\"/><circle cx=\"38\" cy=\"26\" r=\"2.4\"/><circle cx=\"29\" cy=\"33\" r=\"2.4\"/></g><g class=\"qbTreeSnow\"><circle cx=\"31\" cy=\"7\" r=\"9\"/><circle cx=\"17\" cy=\"19\" r=\"7\"/><circle cx=\"45\" cy=\"19\" r=\"7\"/></g></svg>'+
@@ -1393,7 +1396,7 @@ function renderBeranda(){
   '<div class="qbSt"><small>Total dihapal</small><b>'+s.tot+'</b><span>kotoba + kanji</span></div>'+
   '<a class="qbSt qtKj" href="/p/materi-dan-kuis-kanji-metode-bushu.html" data-qt="kj"><small>今日の漢字 Kanji hari ini</small><b>·</b><span>Memuat...</span></a>'+
   '<button type="button" class="qbSt qtGl" data-qt="gl" aria-label="Ganti target harian"><small>Target hari ini</small><b>'+d.n+' / '+d.goal+'</b><span>'+(d.met?'Tercapai! すごい':'kartu dihapal')+'</span><i class="qtBar"><u style="width:'+pct+'%"></u></i></button></div>';
-  var hAct='<div class="qbAct"><button type="button" class="qhBtn" data-go="'+cont+'">Lanjut belajar &middot; '+BER_TITLE[cont]+'</button><button type="button" class="qhBtn alt" id="qhChalStart">Tantangan 1 menit</button></div>';
+  var hAct='<div class="qbAct"><button type="button" class="qhBtn" data-go="'+cont+'">Lanjut belajar &middot; '+contLbl+'</button><button type="button" class="qhBtn alt" id="qhChalStart">Tantangan 1 menit</button></div>';
   var hRiw='<div class="qbRiw">'+s.rows+(s.lq&&s.lq.t>0?'<p class="qbLast">Kuis terakhir: <b>'+s.lq.s+'/'+s.lq.t+'</b>'+(s.lq.at?' &middot; '+ago(+s.lq.at):'')+'</p>':'<p class="qbLast">Belum ada riwayat kuis. Ayo coba satu!</p>')+'</div>';
   var hCal='<div class="qhCal"><small>Kuis tercatat · 28 hari terakhir</small><div class="qhDots" id="qhDots"></div></div>';
   B.ringkasan='<h2 class="qhH">Hari ini</h2><div class="qhHari">'+hFlip+hStats+hAct+'<div class="qhChal" id="qhChal"><span class="qhChalNote">5 soal · 60 detik</span></div>'+hRiw+hCal+'</div>';
@@ -1477,7 +1480,7 @@ function show(){
   document.body.classList.toggle('qBer',r.tab==='beranda');
   var act=BEL.indexOf(r.tab)>=0?'belajar':r.tab;
   document.querySelectorAll('a[data-tab]').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-tab')===act)});
-  if(BEL.indexOf(r.tab)>=0){lsSet('qh_bel',r.tab);panes[r.tab].querySelectorAll('.qhSeg button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-go').split('-')[0]===r.tab?'true':'false')})}
+  if(BEL.indexOf(r.tab)>=0||r.tab==='bushu'){lsSet('qh_last',r.sub?r.tab+'-'+r.sub:r.tab);if(BEL.indexOf(r.tab)>=0)lsSet('qh_bel',r.tab);panes[r.tab].querySelectorAll('.qhSeg button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-go').split('-')[0]===r.tab?'true':'false')})}
   if(r.tab!=='game'&&r.tab!=='kana')stopT();
   if(r.tab!=='game')closePlay();
   var T={beranda:'Qategori',bushu:'Bushu',jlpt:'Materi JLPT',tg2:'Materi TG2',jawa:'Bahasa Jawa',sunda:'Bahasa Sunda',bali:'Bahasa Bali',kana:'Hapalan Kana',rambu:'Rambu-rambu Jepang',podcast:'Podcast',game:'Game',berita:'Forum',terjemah:'Terjemah Video'};
@@ -2017,6 +2020,13 @@ show();
   }
   function open(){
     build();
+    var saved = (ls('q_tut_focus') || '').split(':');
+    if (saved[0]){ fokus = saved[0]; if (saved[1]) level = saved[1];
+      var fo = root.querySelectorAll('#qTutFokus .qTutOpt');
+      for (var fi = 0; fi < fo.length; fi++) fo[fi].classList.toggle('on', fo[fi].getAttribute('data-f') === fokus);
+      var lo = root.querySelectorAll('#qTutLv .qTutPill');
+      for (var li = 0; li < lo.length; li++) lo[li].classList.toggle('on', lo[li].getAttribute('data-l') === level);
+      root.querySelector('#qTutLvWrap').style.display = (fokus === 'JLPT') ? '' : 'none'; }
     var av = root.querySelector('.qTutAv');
     av.innerHTML = window.__qmHead || '<span style="font-size:40px;line-height:56px">🐱</span>';
     showStep(1);
@@ -2038,6 +2048,8 @@ show();
   }
   function applyGoal(){
     lsSet('q_tut_focus', fokus + ':' + level);
+    var map = {JLPT:['jlpt','jlpt-' + level.toLowerCase()], TG2:['tg2','tg2-semua'], Daerah:['jawa','jawa']};
+    var m = map[fokus]; if (m){ lsSet('qh_bel', m[0]); lsSet('qh_last', m[1]); }
     if (!window.qDaily) return;
     var guard = 0;
     while (window.qDaily.get().goal !== goal && guard++ < 5) window.qDaily.nextGoal();
