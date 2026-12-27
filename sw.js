@@ -1,6 +1,6 @@
 /* Service worker Qategori — membuat situs bisa dipasang (PWA) dan dibaca offline.
    Naikkan nomor versi VER setiap kali strategi cache berubah, supaya cache lama dibuang. */
-var VER = 'qategori-pwa-v73';
+var VER = 'qategori-pwa-v74';
 var CORE = [
   '/',
   '/base.css',
@@ -41,8 +41,8 @@ self.addEventListener('fetch', function (e) {
   if (u.pathname.indexOf('/feeds') === 0 || u.pathname.indexOf('/admin') === 0 ||
       u.pathname.indexOf('/p/admin') === 0) return;
 
-  if (r.mode === 'navigate') {
-    /* Halaman: utamakan jaringan, jatuh ke cache (lalu beranda) saat offline. */
+  if (r.mode === 'navigate' || u.pathname === '/search.json') {
+    /* Halaman & daftar berita (search.json): utamakan jaringan supaya artikel baru langsung muncul tanpa refresh, jatuh ke cache saat offline. */
     e.respondWith(
       fetch(r).then(function (res) {
         var cp = res.clone();

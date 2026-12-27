@@ -25,7 +25,7 @@ var res=document.getElementById('qRes');
 if(res){
   var q=(new URLSearchParams(location.search).get('q')||'').trim();
   var inp=document.querySelector('.qSearch input');if(inp)inp.value=q;
-  fetch('/search.json').then(function(r){return r.json()}).then(function(D){
+  fetch('/search.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(D){
     var ws=q.toLowerCase().split(/\s+/).filter(Boolean);
     var out=D.map(function(d){var sc=0,t=d.t.toLowerCase();
       ws.forEach(function(w){if(t.indexOf(w)>=0)sc+=5;if(d.l.join(' ').toLowerCase().indexOf(w)>=0)sc+=2;if(d.tx.indexOf(w)>=0)sc+=1;else sc-=100});
@@ -1145,7 +1145,7 @@ function qfBuild(){if(qfBuilt)return;qfBuilt=true;
   qfSync();
 }
 qfBuild();
-function loadPosts(cb){if(posts)return cb();fetch('/search.json').then(function(r){return r.json()}).then(function(j){posts=j;cb()}).catch(function(){})}
+function loadPosts(cb){if(posts)return cb();fetch('/search.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){posts=j;cb()}).catch(function(){})}
 root.addEventListener('click',function(e){
   var c=e.target.closest&&e.target.closest('.qChip');
   if(c){lab=c.getAttribute('data-lab');shown=20;root.querySelectorAll('.qChip').forEach(function(x){x.classList.toggle('on',x===c)});loadPosts(renderList);return}
