@@ -2245,3 +2245,16 @@ show();
   document.addEventListener('touchend', reset, { passive: true });
   document.addEventListener('touchcancel', reset, { passive: true });
 })();
+
+/* Kanji Quest (iframe game) melaporkan node/tantangan selesai -> catatan 28 hari + skor sidebar */
+(function(){
+ if(window.__qkq)return;window.__qkq=1;
+ window.addEventListener('message',function(e){
+  if(e.origin!=='https://bshantoz.github.io')return;
+  var d=e.data;if(!d||d.qategori!=='kanji-quest')return;
+  try{var a=JSON.parse(lsGet('qProgressLog')||'[]')||[];
+   a.push({k:'kanji-quest',n:String(d.n||'Kanji Quest').slice(0,60),
+    s:+d.s||0,t:+d.t||1,at:Date.now(),u:0});
+   while(a.length>100)a.shift();lsSet('qProgressLog',JSON.stringify(a))}catch(err){}
+ });
+})();
