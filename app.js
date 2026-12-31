@@ -236,7 +236,7 @@ function stopT(){if(gameTimer){clearInterval(gameTimer);gameTimer=0}}
 function startT(){stopT();if(gameFrame)gameTimer=setInterval(function(){tune(gameFrame)},400)}
 function frame(host,file,title,bar,onload){
   host.innerHTML=(bar||'')+'<p class="qhLoad">Memuat...</p>';
-  fetch(GAME_BASE+file).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(function(html){
+  fetch(GAME_BASE+file,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(function(html){
     if(frameCfg){var inj=frameCfg;frameCfg='';if(/<head[^>]*>/i.test(html))html=html.replace(/<head[^>]*>/i,'$&'+inj);else html=inj+html}
     host.innerHTML=bar||'';var fr=document.createElement('iframe');fr.className='qhGame';fr.title=title;fr.setAttribute('scrolling','no');
     fr.addEventListener('load',function(){tune(fr);if(onload)onload(fr)});fr.srcdoc=html;host.appendChild(fr);gameFrame=fr;startT();
