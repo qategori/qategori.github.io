@@ -2258,3 +2258,22 @@ show();
    while(a.length>100)a.shift();lsSet('qProgressLog',JSON.stringify(a))}catch(err){}
  });
 })();
+
+/* Tarik-untuk-muat-ulang aplikasi hanya di Beranda & Berita.
+   Sentuhan di dalam iframe game tidak sampai ke dokumen induk, jadi status
+   pull harus dimatikan saat game layar penuh dibuka. */
+(function(){
+ if(window.__qpullroute)return;window.__qpullroute=1;
+ function allowed(){
+  var h=(location.hash||'').replace(/^#/,'');
+  return h===''||h==='beranda'||h.indexOf('berita')===0;
+ }
+ function setPull(){
+  try{if(window.QApp&&QApp.pull)QApp.pull(allowed())}catch(e){}
+ }
+ document.addEventListener('touchstart',function(){
+  if(!allowed())setTimeout(setPull,0);
+ },{passive:true,capture:true});
+ window.addEventListener('hashchange',function(){setTimeout(setPull,60)});
+ setTimeout(setPull,300);
+})();
