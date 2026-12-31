@@ -2250,7 +2250,7 @@ show();
 (function(){
  if(window.__qkq)return;window.__qkq=1;
  window.addEventListener('message',function(e){
-  if(!/^https:\/\/(www\.)?qategori\.com$/.test(e.origin)&&e.origin!=='https://bshantoz.github.io')return;
+  if(e.origin.indexOf('qategori.com')<0&&e.origin!=='https://bshantoz.github.io')return;
   var d=e.data;if(!d||d.qategori!=='kanji-quest')return;
   try{var a=JSON.parse(lsGet('qProgressLog')||'[]')||[];
    a.push({k:'kanji-quest',n:String(d.n||'Kanji Quest').slice(0,60),
