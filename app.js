@@ -79,6 +79,8 @@ document.addEventListener('click',function(e){
 if(!isHome)return;
 var GAME_BASE='https://bshantoz.github.io/nihongo/game/';
 var GAMES=[
+    {id: 'kanjiquest', f: 'kanji-quest.html', t: 'Kanji Quest N5', j: '漢字クエスト', r: 'kanji kuesuto', d: 'Peta level kotoba, bunpou, bushu, lalu tulis kanji per goresan. Plus Tantangan 1 Menit!',
+     ic: '<path d="M5 20c4-1 5-4 5-8M5 12c3 0 6-2 7-5M12 7c0 5 2 9 7 11M14 4l6 3-4 4"/>'},
     {id: 'tts', f: 'tts.html', t: 'Teka-Teki Silang', j: '\u30af\u30ed\u30b9\u30ef\u30fc\u30c9', r: 'kurosuwado', d: 'Isi kotak kana dari petunjuk, level N5 sampai N1.',
      ic: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3V21M15 3V21M3 9H21M3 15H21"/>'},
     {id: 'trivia', f: 'trivia.html', t: 'Trivia Budaya', j: '\u65e5\u672c\u6587\u5316\u30af\u30a4\u30ba', r: 'nihon bunka kuizu', d: 'Festival, makanan, tradisi, dan sejarah Jepang.',
@@ -1360,7 +1362,7 @@ function qhInitHari(){
    var b=document.getElementById('qhCardBack');if(b)b.textContent=w.read;
    var d=document.getElementById('qhCardDetail');if(d)d.textContent=w.mean;
  });
- var st=document.getElementById('qhChalStart');if(st)st.addEventListener('click',function(){qhStartChal()});
+ var st=document.getElementById('qhChalStart');if(st)st.addEventListener('click',function(){go('game-kanjiquest')});
 }
 
 function berStats(){
@@ -1396,7 +1398,7 @@ function renderBeranda(){
   '<div class="qbSt"><small>Total dihapal</small><b>'+s.tot+'</b><span>kotoba + kanji</span></div>'+
   '<a class="qbSt qtKj" href="/p/materi-dan-kuis-kanji-metode-bushu.html" data-qt="kj"><small>今日の漢字 Kanji hari ini</small><b>·</b><span>Memuat...</span></a>'+
   '<button type="button" class="qbSt qtGl" data-qt="gl" aria-label="Ganti target harian"><small>Target hari ini</small><b>'+d.n+' / '+d.goal+'</b><span>'+(d.met?'Tercapai! すごい':'kartu dihapal')+'</span><i class="qtBar"><u style="width:'+pct+'%"></u></i></button></div>';
-  var hAct='<div class="qbAct"><button type="button" class="qhBtn" data-go="'+cont+'">Lanjut belajar &middot; '+contLbl+'</button><button type="button" class="qhBtn alt" id="qhChalStart">Tantangan 1 menit</button></div>';
+  var hAct='<div class="qbAct"><button type="button" class="qhBtn" data-go="'+cont+'">Lanjut belajar &middot; '+contLbl+'</button><button type="button" class="qhBtn alt" id="qhChalStart">Kanji Quest · Tantangan 1 menit</button></div>';
   var hRiw='<div class="qbRiw">'+s.rows+(s.lq&&s.lq.t>0?'<p class="qbLast">Kuis terakhir: <b>'+s.lq.s+'/'+s.lq.t+'</b>'+(s.lq.at?' &middot; '+ago(+s.lq.at):'')+'</p>':'<p class="qbLast">Belum ada riwayat kuis. Ayo coba satu!</p>')+'</div>';
   var hCal='<div class="qhCal"><small>Kuis tercatat · 28 hari terakhir</small><div class="qhDots" id="qhDots"></div></div>';
   B.ringkasan='<h2 class="qhH">Hari ini</h2><div class="qhHari">'+hFlip+hStats+hAct+'<div class="qhChal" id="qhChal"><span class="qhChalNote">5 soal · 60 detik</span></div>'+hRiw+hCal+'</div>';
